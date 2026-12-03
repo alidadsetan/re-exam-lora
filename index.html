@@ -8,7 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Re-examining Low-Rank Adaptation for Private LLM Fine-Tuning">
 <meta property="og:description" content="Keeping the low-rank structure of gradients speeds up private training. NeurIPS 2026 · Ali Dadsetan & Frank Rudzicz.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://alidadsetan.github.io/re-exam-lora/assets/poster-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,16 +21,18 @@
 
 <style>
   :root {
-    --gold: #daa520;          /* Dalhousie goldenrod, as on the poster */
-    --gold-dark: #8a6a12;
-    --gold-frame: #b48a1a;
-    --gold-tint: #fcf6e6;
-    --ink: #191919;
-    --ink-2: #555;
-    --rule: #e6e6e6;
-    --clean: #00b894;         /* clipped gradient / clip-only training */
-    --noisy: #f47230;         /* DP-SGD noisy gradient / DP-LoRA */
-    --ours: #257de0;          /* RMT-denoised gradient (ours) */
+    /* Paul Tol "vibrant" palette, the same values as the poster (poster.tex, make_figures.py) */
+    --warm: #ee7733;          /* posterwarm: rules and box backgrounds */
+    --grey: #bbbbbb;          /* postergrey: hero frame, box titles, footer */
+    --warm-tint: #fbe1d2;     /* posterwarm!22!white: insight box body */
+    --grey-tint: #f1f1f1;     /* postergrey!20!white: details box body */
+    --ink: #242424;           /* Dal "Wingtip Black": text */
+    --ink-2: #5a5a5a;
+    --rule: #e4e4e4;
+    --link-hover: #0077bb;    /* vibrant blue */
+    --clean: #ee7733;         /* clipped gradient / clip-only training (orange) */
+    --noisy: #0077bb;         /* DP-SGD noisy gradient / DP-LoRA (blue) */
+    --ours: #ee3377;          /* RMT-denoised gradient, ours (magenta) */
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -41,8 +44,8 @@
     color: var(--ink);
     background: #fff;
   }
-  a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  a:hover { color: var(--gold-dark); }
+  a { color: inherit; text-decoration-color: var(--warm); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { color: var(--link-hover); }
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
   h1, h2, h3, .part, .stat-num, .num { font-family: "Raleway", "Lato", sans-serif; font-variant-numeric: lining-nums; }
 
@@ -50,8 +53,8 @@
   header { text-align: center; padding: 64px 0 28px; }
   .venue {
     display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--gold-dark);
-    border: 1.5px solid var(--gold); border-radius: 999px; padding: .2rem .9rem; margin-bottom: 18px;
+    text-transform: uppercase; color: var(--ink);
+    border: 2px solid var(--warm); border-radius: 999px; padding: .2rem .9rem; margin-bottom: 18px;
   }
   h1 { font-size: clamp(1.9rem, 4.6vw, 2.75rem); line-height: 1.2; font-weight: 800; margin: 0 auto 20px; max-width: 820px; }
   .nb { white-space: nowrap; }
@@ -64,12 +67,12 @@
     background: var(--ink); color: #fff; text-decoration: none; font-weight: 700; font-size: .95rem;
     padding: .55rem 1.15rem; border-radius: 999px; transition: background .15s;
   }
-  .btn:hover { background: var(--gold-dark); color: #fff; }
+  .btn:hover { background: var(--warm); color: var(--ink); }
   .btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 
   /* ---------- hero box (poster centre) ---------- */
   .hero {
-    border: 4px solid var(--gold-frame); border-radius: 14px; padding: 28px 28px 24px; margin: 28px 0 0;
+    border: 4px solid var(--grey); border-radius: 14px; padding: 28px 28px 24px; margin: 28px 0 0;
     text-align: center;
   }
   .hero h2 { font-size: clamp(1.35rem, 3.2vw, 1.85rem); line-height: 1.25; margin: 0 0 18px; }
@@ -80,28 +83,28 @@
   .stat-label { font-size: .88rem; color: var(--ink-2); margin-top: 6px; line-height: 1.35; }
 
   /* ---------- abstract ---------- */
-  details.abstract { margin: 28px 0 0; border-left: 4px solid var(--gold); padding: 4px 0 4px 18px; }
+  details.abstract { margin: 28px 0 0; border-left: 4px solid var(--warm); padding: 4px 0 4px 18px; }
   details.abstract summary { cursor: pointer; font-weight: 700; font-family: "Raleway", sans-serif; font-size: 1.1rem; }
   details.abstract p { color: #333; margin: 10px 0 4px; }
 
   /* ---------- parts and numbered blocks ---------- */
   .part {
-    margin: 76px 0 0; padding-top: 22px; border-top: 1px solid var(--rule);
-    font-size: .82rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-dark);
+    margin: 76px 0 0; padding-top: 22px; border-top: 1px solid var(--grey);
+    font-size: .82rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2);
   }
   section.block { margin: 34px 0 0; }
   section.block h3 {
     display: flex; align-items: center; gap: 14px;
-    font-size: 1.45rem; line-height: 1.25; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 3px solid var(--gold);
+    font-size: 1.45rem; line-height: 1.25; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 3px solid var(--warm);
   }
   .num {
-    flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--gold); color: #fff;
+    flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--warm); color: var(--ink);
     display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 800;
   }
   section.block p, section.block li { margin: 0 0 12px; }
   section.block ul, section.block ol { padding-left: 1.3rem; margin: 0 0 12px; }
-  section.block ul li::marker { color: var(--gold); }
-  section.block ol li::marker { color: var(--gold-dark); font-weight: 700; }
+  section.block ul li::marker { color: var(--ink); }
+  section.block ol li::marker { color: var(--ink); font-weight: 700; }
   .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 
   figure { margin: 22px auto; max-width: 780px; }
@@ -110,12 +113,12 @@
   .fig-md { max-width: 640px; }
   .fig-sm { max-width: 680px; }
 
-  /* Insight boxes (gold) and Details boxes (grey), as on the poster */
-  .insight { border: 1.5px solid #6d5210; border-radius: 8px; background: var(--gold-tint); margin: 18px 0; overflow: hidden; }
-  .insight .title { background: #b98c1b; color: #fff; font-weight: 700; padding: 6px 16px; font-size: .95rem; }
+  /* Insight boxes (warm body) and Details boxes (grey body), both with grey title bars, as on the poster */
+  .insight { border: 1.5px solid var(--grey); border-radius: 8px; background: var(--warm-tint); margin: 18px 0; overflow: hidden; }
+  .insight .title { background: var(--grey); color: var(--ink); font-weight: 700; padding: 6px 16px; font-size: .95rem; }
   .insight .body { padding: 12px 16px; font-size: 1.05rem; }
-  details.more { background: #f6f6f6; border: 1px solid #c9c9c9; border-radius: 8px; padding: 10px 16px; margin: 14px 0; font-size: .95rem; }
-  details.more summary { cursor: pointer; font-weight: 700; color: #333; }
+  details.more { background: var(--grey-tint); border: 1px solid var(--grey); border-radius: 8px; padding: 10px 16px; margin: 14px 0; font-size: .95rem; }
+  details.more summary { cursor: pointer; font-weight: 700; color: var(--ink); }
   details.more[open] summary { margin-bottom: 8px; }
   details.more p:last-child { margin-bottom: 0; }
 
@@ -134,21 +137,27 @@
   .takeaway .body { font-size: 1.12rem; }
 
   /* ---------- citation, references, footer ---------- */
-  #bibtex h3 { border-bottom-color: var(--ink); }
-  .bib { position: relative; }
+    .bib { position: relative; }
   .bib pre {
-    background: #f6f6f6; border: 1px solid #ddd; border-radius: 8px; padding: 16px 18px; overflow-x: auto;
+    background: var(--grey-tint); border: 1px solid var(--grey); border-radius: 8px; padding: 16px 18px; overflow-x: auto;
     font-size: .85rem; line-height: 1.5; margin: 0;
   }
   .copy {
     position: absolute; top: 10px; right: 10px; font: inherit; font-size: .8rem; font-weight: 700;
     background: #fff; border: 1px solid #bbb; border-radius: 6px; padding: 3px 10px; cursor: pointer;
   }
-  .copy:hover { border-color: var(--gold-dark); color: var(--gold-dark); }
+  .copy:hover { border-color: var(--warm); }
   .refs { font-size: .85rem; color: var(--ink-2); margin: 40px 0 0; padding: 0 0 0 1.6rem; }
   .refs li { margin-bottom: 3px; }
-  footer { margin: 56px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: .88rem; text-align: center; }
-  footer a { margin: 0 .4rem; }
+  /* full-width grey footer with a warm rule, like the poster's footer */
+  footer { margin: 64px 0 0; padding: 22px 24px 28px; background: var(--grey); border-top: 6px solid var(--warm); color: var(--ink); font-size: .9rem; text-align: center; }
+  footer a { margin: 0 .4rem; text-decoration-color: var(--ink); }
+  footer a:hover { color: var(--ink); text-decoration-color: var(--warm); }
+
+  /* poster preview */
+  .poster-link { display: block; border: 4px solid var(--grey); border-radius: 10px; overflow: hidden; transition: border-color .15s; }
+  .poster-link:hover { border-color: var(--warm); }
+  .poster-link img { display: block; width: 100%; height: auto; }
 
   @media (max-width: 640px) {
     body { font-size: 17px; }
@@ -171,9 +180,9 @@
   </p>
   <p class="affil">Dalhousie University &nbsp;·&nbsp; Vector Institute</p>
   <nav class="links" aria-label="Paper links">
-    <a class="btn" href="assets/paper.pdf">
+    <a class="btn" href="https://neurips.cc/virtual/2026/poster/152877">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm0-6h3v1.5H8V10z"/></svg>
-      Paper
+      Paper (NeurIPS)
     </a>
     <a class="btn" href="https://arxiv.org/abs/2510.01137">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h10l6 6v12H4V3zm9 1.8V10h5.2L13 4.8zM7 13h10v1.6H7V13zm0 3.2h10v1.6H7v-1.6z"/></svg>
@@ -183,9 +192,9 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       Code
     </a>
-    <a class="btn" href="https://neurips.cc/virtual/2026/poster/152877">
+    <a class="btn" href="assets/poster.pdf">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3V4zm2 2v8h14V6H5zm5 12h4l1 2h2v1.5H7V20h2l1-2z"/></svg>
-      NeurIPS page
+      Poster
     </a>
     <a class="btn" href="#bibtex">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>
@@ -437,6 +446,15 @@
   </div>
 </div>
 
+<!-- ===================== Poster ===================== -->
+<div class="part">Poster</div>
+<section class="block" id="poster">
+  <a class="poster-link" href="assets/poster.pdf">
+    <img src="assets/poster-preview.jpg" width="1800" height="1158" loading="lazy" alt="The NeurIPS 2026 poster: the nine numbered blocks of this page arranged in four columns around the summary box.">
+  </a>
+  <p style="text-align:center; margin-top:10px;"><a href="assets/poster.pdf">Download the poster (PDF, 140 × 90 cm)</a></p>
+</section>
+
 <!-- ===================== Citation ===================== -->
 <div class="part">Cite</div>
 <section class="block" id="bibtex">
@@ -463,13 +481,13 @@
   <li id="ref8">Zhao et al. GaLore: Memory-efficient LLM training by gradient low-rank projection. <em>ICML</em>, 2024.</li>
 </ol>
 
+</div>
+
 <footer>
   Ali Dadsetan &amp; Frank Rudzicz · Dalhousie University &amp; Vector Institute · NeurIPS 2026
   <br>
-  <a href="assets/paper.pdf">Paper</a>·<a href="https://arxiv.org/abs/2510.01137">arXiv</a>·<a href="https://github.com/alidadsetan/re-exam-private-low-rank">Code</a>·<a href="https://alidadsetan.github.io/">Ali's homepage</a>·<a href="https://web.cs.dal.ca/~rudzicz/">Frank's homepage</a>
+  <a href="https://neurips.cc/virtual/2026/poster/152877">Paper</a>·<a href="https://arxiv.org/abs/2510.01137">arXiv</a>·<a href="https://github.com/alidadsetan/re-exam-private-low-rank">Code</a>·<a href="assets/poster.pdf">Poster</a>·<a href="https://alidadsetan.github.io/">Ali's homepage</a>·<a href="https://web.cs.dal.ca/~rudzicz/">Frank's homepage</a>
 </footer>
-
-</div>
 
 <script>
   function copyBib(btn) {

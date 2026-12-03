@@ -1,9 +1,13 @@
 # Project page: Re-examining Low-Rank Adaptation for Private LLM Fine-Tuning
 
-Static project page for the NeurIPS 2026 paper by Ali Dadsetan and Frank Rudzicz.
+Static project page for the NeurIPS 2026 paper by Ali Dadsetan and Frank Rudzicz,
+served at <https://alidadsetan.github.io/re-exam-lora/>.
 
-- Paper: [assets/paper.pdf](assets/paper.pdf) · [arXiv:2510.01137](https://arxiv.org/abs/2510.01137)
+- Paper: [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/152877) · [arXiv:2510.01137](https://arxiv.org/abs/2510.01137)
 - Code: <https://github.com/alidadsetan/re-exam-private-low-rank>
+- Poster: [assets/poster.pdf](assets/poster.pdf)
 
-The page is a single `index.html` (no build step). Figures in `assets/figures/` are SVG
-conversions of the poster figures (`pdftocairo -svg`). Math is rendered with KaTeX from a CDN.
+The page is a single `index.html` (no build step) and follows the poster's layout and its
+Paul Tol "vibrant" palette. Figures in `assets/figures/` are SVG conversions of the poster
+figures (`pdftocairo -svg`); `assets/poster-preview.jpg` is rendered from the poster PDF.
+Math is rendered with KaTeX from a CDN.
