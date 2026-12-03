@@ -85,7 +85,7 @@
   /* ---------- abstract ---------- */
   details.abstract { margin: 28px 0 0; border-left: 4px solid var(--warm); padding: 4px 0 4px 18px; }
   details.abstract summary { cursor: pointer; font-weight: 700; font-family: "Raleway", sans-serif; font-size: 1.1rem; }
-  details.abstract p { color: #333; margin: 10px 0 4px; }
+  details.abstract p { color: #333; margin: 10px 0 4px; text-align: justify; hyphens: auto; }
 
   /* ---------- parts and numbered blocks ---------- */
   .part {
@@ -285,11 +285,11 @@
   <h3><span class="num">3</span>Gradients are low-rank</h3>
   <p>
     Fine-tuning gradients have fast-decaying singular values: a few directions carry the signal
-    <a href="#ref3">[3</a>, <a href="#ref8">8]</a>. Low rank is stronger than sparsity:
+    <a href="#ref3">[3</a>, <a href="#ref8">8]</a>. Low rank is different from sparsity:
   </p>
   <figure class="fig-sm">
-    <img src="assets/figures/lowrank_vs_sparse.svg" alt="Left: a sparse identity-like matrix is full rank, with ten equal singular values. Right: a dense matrix that is rank one has a single non-zero singular value.">
-    <figcaption>A sparse matrix can be full rank (left); a dense matrix can be rank 1 (right).</figcaption>
+    <img src="assets/figures/lowrank_vs_sparse.svg" alt="Left: a sparse identity matrix is full rank, with ten equal singular values. Right: a dense matrix built as the outer product of a column vector u and a row vector v-transpose is rank one, with a single non-zero singular value.">
+    <figcaption>A sparse matrix can be full rank (left), while a dense matrix can be rank 1: every entry of \(u v^\top\) is a row entry of \(u\) times a column entry of \(v\) (right). Bars: normalized singular values.</figcaption>
   </figure>
   <p>Isotropic DP noise inflates every singular value and erases this decay.</p>
 </section>
